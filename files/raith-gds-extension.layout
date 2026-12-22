@@ -1,0 +1,58 @@
+#!/usr/bin/layout
+#name=files/raith-gds-extension
+#help=Show how to access Raith GDS extensions.
+
+// Purpose: read Raith MBMS path data from the current cell and add one
+// new MBMS path.
+// Parameters: setup::gdsStoreRaithExtensions=true; new path on layer 1.
+// Units: pitch values as stored in the Raith data.
+// Manual test: debug.show() needs a window; useful with a Raith GDS file.
+
+int main() {
+      /*
+        The LayoutEditor support Raith GDS Extension from release 20220319
+        Raith Extension will be read in any case. Raith circles are converted to Polygons/Paht (still incomplete)
+        MBMSPath data will be stored as property to a regular path element. 
+        In case setup::gdsStoreRaithExtensions is true the written GDS file will contains to corrlating MBMS Path.
+        If that setting is false, the properties are store to these path elements and the GDS file keeps conform to the GDS specs. 
+      */
+      setup::gdsStoreRaithExtensions=true;
+
+      debug.clear();
+      elementList *el=layout->drawing->currentCell->firstElement;
+      while (el!=NULL){
+              if (el->thisElement->isRaithMBMSPath()){
+                      int dwelltimeSelection;
+                      double pitchInPathDir;
+                      double pitchCrossPathDir;
+                      double pitchScalingFactor;
+                      int periods;
+                      int gratingType;
+                      int dotsPerCycle;
+                      if (el->thisElement->decodeRaithPxxData(&dwelltimeSelection, &pitchInPathDir,
+                                  &pitchCrossPathDir, &pitchScalingFactor,  &periods,&gratingType,&dotsPerCycle)){
+                                          string sname=el->thisElement->getPropertyString("RaithMBMSPath");
+                                          debug("MBMS-Path to cell "+sname+" with parameter:");
+                                          debug(dwelltimeSelection);
+                                          debug(pitchInPathDir);
+                                          debug(pitchCrossPathDir);
+                                          debug(pitchScalingFactor);
+                                          debug(periods);
+                                          debug(gratingType);
+                                          debug(dotsPerCycle);
+                                  }
+              } else {
+                      double d= el->thisElement->getRaithDosis();
+                      debug("Dosis "+d);
+              }
+              el=el->nextElement;
+        }
+        debug.show();
+        pointArray pa;
+        pa.attach(0,0);
+        pa.attach(1000,0);
+        element *e=layout->drawing->currentCell->addPath(pa,1);
+        e->setPropertyString("RaithMBMSPath","my cell");
+        e->encodeRaithPxxData(1,20,30,40,2,3,4);
+        return 0;
+}

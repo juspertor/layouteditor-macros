@@ -1,0 +1,44 @@
+#!/usr/bin/layout
+#name=editing/replace-circles-made-of-path
+#help=Replace circles made of path with polygons.
+
+// Purpose: find path elements that form a circle and replace them with
+// circle polygons.
+// Parameters: a path needs more than 8 points; radius must be <= width.
+// Units: database units.
+// Manual test: the current cell should contain path circles.
+
+int main()
+{
+  cell *helpCell=layout->drawing->addCell()->thisCell;
+  pointArray pa; 
+  pa.attach(0,0); pa.attach(1,0); pa.attach(1,1); 
+  element *helpPolygon=helpCell->addPolygon(pa,0);
+
+  elementList *el=layout->drawing->currentCell->firstElement;
+  layout->drawing->currentCell->deselectAll();
+  while (el!=NULL){
+        if (el->thisElement!=NULL) {
+                if (el->thisElement->isPath()){
+                        pa=el->thisElement->getPoints();
+                        if (pa.size()>8) {
+                                helpPolygon->setPoints(pa);
+                                point center;
+                                int radius;
+                                int width;
+                                if (helpPolygon->isCircle(&center,&radius)){
+                                        width=el->thisElement->getWidth();
+                                        if (radius<=width) {
+                                                element *e=layout->drawing->currentCell->addCircle(el->thisElement->layerNum,center,radius+width);
+                                                el->thisElement->selectAll();
+                                        }
+                                }
+                        }
+                }
+        }
+        el=el->nextElement;
+ }
+ layout->drawing->currentCell->deleteSelect();
+ layout->drawing->deleteCell(helpCell);
+ return 0;
+}

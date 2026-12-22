@@ -1,0 +1,34 @@
+#!/usr/bin/layout
+#name=geometry/vernier-scales
+#help=Draw a pair of vernier scales with a small pitch difference.
+
+// Purpose: draw a main scale and a vernier scale that can be aligned by eye.
+// Parameters: ticks=11, mainPitch=10000, vernierPitch=9000, tickWidth=1000,
+// tickHeight=20000, layer=1.
+// Units: database units.
+
+int main() {
+  int ticks = 11;
+  int mainPitch = 10000;
+  int vernierPitch = 9000;
+  int tickWidth = 1000;
+  int tickHeight = 20000;
+  int gap = 4000;
+  int layer = 1;
+  int i;
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "vernier-scales";
+
+  for (i = 0; i < ticks; i++) {
+    c->addBox(i * mainPitch, 0, tickWidth, tickHeight, layer);
+    c->addBox(i * vernierPitch, tickHeight + gap, tickWidth, tickHeight, layer);
+  }
+
+  c->selectAll();
+  if (c->countSelectBox() != 22) return 1;
+  if (c->maximum().x() < 10 * mainPitch) return 1;
+  cout("ok: vernier-scales\n");
+  return 0;
+}

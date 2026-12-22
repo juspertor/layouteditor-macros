@@ -1,0 +1,41 @@
+#!/usr/bin/layout
+#name=geometry/shapes
+#help=Box, polygon, path, circle, ellipse, and text in one cell.
+
+// Six constructors cover the shapes a macro draws most often. A circle
+// and an ellipse are stored as polygons, and the circle still reports
+// itself as a circle. A correct run has one box, three polygons, one
+// path, one text, and one circle.
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "shapes";
+
+  c->addBox(0, 0, 1000, 600, 1);
+
+  pointArray tri;
+  tri.attach(1500, 0);
+  tri.attach(2200, 0);
+  tri.attach(1800, 700);
+  c->addPolygon(tri, 1);
+
+  pointArray line;
+  line.attach(0, 1200);
+  line.attach(2000, 1600);
+  element *path = c->addPath(line, 1, 80);
+  if (path->getWidth() != 80) return 1;
+
+  c->addCircle(1, point(3000, 300), 250, 16);
+  c->addEllipse(1, point(4000, 300), 400, 200);
+  c->addText(2, point(0, 2000), "shapes");
+
+  c->selectAll();
+  if (c->countSelectBox() != 1) return 1;
+  if (c->countSelectPolygon() != 3) return 1;
+  if (c->countSelectPath() != 1) return 1;
+  if (c->countSelectText() != 1) return 1;
+  if (c->countSelectCircles() != 1) return 1;
+  cout("ok: shapes\n");
+  return 0;
+}

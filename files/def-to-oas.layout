@@ -1,0 +1,48 @@
+#!/usr/bin/layout
+#name=files/def-to-oas
+#help=Convert DEF to OASIS from the command line, using all LEF files in the folder.
+
+// Purpose: load every LEF next to a DEF file, import the DEF, and set the
+// output name to the same base with suffix .oas.
+// Parameters: the DEF path is the design argument on the command line.
+// Units: as in the LEF and DEF files.
+// Manual test: needs a DEF file and LEF files.
+//
+// usage:
+// copy this macro next to the DEF file and run:
+// layout -a def-to-oas.layout design.def
+
+int main(){
+        cout(layout->filename+"\n\r");
+        if (layout->filename.right(4)!=".def") {
+                cout("no DEF file\n\r\n\r");
+                cout("usage:\n\r\n\r");
+                cout("path/to/layout -a def-to-oas.layout design.def \n\r");
+                cout("-a option to autoload layer map file\n\r");
+                cout("def-to-oas.layout this file, if required with path\n\r");
+                cout("design.def file to be converted with absolute path\n\r");
+                return 1;
+        }
+        string defFile=layout->filename;  
+        file f;
+        f.filename=layout->filename;
+        string workingPath= f.path();
+        if (workingPath.left(1)==".") workingPath=f.currentPath()+workingPath.mid(1);
+        string baseName=f.baseName();
+        cout("Load all LEF in '"+workingPath+"'\n\r");
+        f.find(workingPath,"*.lef");
+        bool firstLEF=true;
+        while (f.filename!="") {
+                string s1=f.filename;
+                cout("Load '"+f.filename+"'\n\r");
+                if (firstLEF) {layout->drawing->openFile(f.filename); firstLEF=false;}
+                else layout->drawing->importFile(f.filename);
+                f.findNext();
+        }
+        if (firstLEF==true) cout("no LEF files found\n\r");
+        cout("Reload '"+defFile+"'\n\r");
+        layout->drawing->importFile(defFile);
+        layout->filename=baseName+".oas";
+        cout("stored to '"+layout->filename+"'\n\r");
+        return 0;
+}

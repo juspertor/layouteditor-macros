@@ -1,0 +1,25 @@
+#!/usr/bin/layout
+#name=editing/layers
+#help=Name a layer and set the datatype of a box on that layer.
+
+// Layer names live in the global layer setup, not on the shape.
+// layers::num[4] is layer 4. The datatype is a second integer stored
+// on the element itself. A correct run names layer 4 "metal" and
+// stores datatype 7 on the box.
+
+int main() {
+  layers::num[4].name = "metal";
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "layers";
+
+  element *box = c->addBox(0, 0, 500, 300, 4);
+  box->setDatatype(7);
+
+  if (layers::num[4].name != "metal") return 1;
+  if (box->layerNum != 4) return 1;
+  if (box->getDatatype() != 7) return 1;
+  cout("ok: layers\n");
+  return 0;
+}

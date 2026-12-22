@@ -1,0 +1,25 @@
+#!/usr/bin/layout
+#name=analysis/measure
+#help=Read the bounding box and the area of one box.
+
+// minimum and maximum are the corners of the cell bounding box.
+// areaLayer sums the shapes on one layer, in database units squared.
+// A 2000 by 1000 box has area 2000000.
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "measure";
+  c->addBox(100, 50, 2000, 1000, 1);
+
+  if (c->minimum().x() != 100) return 1;
+  if (c->minimum().y() != 50) return 1;
+  if (c->maximum().x() != 2100) return 1;
+  if (c->maximum().y() != 1050) return 1;
+
+  double area = c->areaLayer(1);
+  if (area < 1999999) return 1;
+  if (area > 2000001) return 1;
+  cout("ok: measure\n");
+  return 0;
+}

@@ -1,0 +1,104 @@
+#!/usr/bin/layout
+#name=devices/grid-interconnection
+#help=Create a wiring interconnection to a grid of pads.
+
+// Purpose: draw a pad grid and route one wire per pad, then run a DRC.
+// Parameters: connectionLayer=1, drcLayer=151, connectionGridX=100000,
+// connectionGridY=120000, wiresPerChannel=10, channels=30, padRadius=25000,
+// wireWidth=2000, wireSpace=3000.
+// Units: database units. The comment in the source calls them nm.
+
+int main()
+{
+        int connectionLayer=1; //gds layer to draw on
+        int drcLayer=151; //gds layer for DRC results
+        int connectionGridX=100000; //Horizontal pitch of grid
+        int connectionGridY=120000; //Vertical pitch of grid
+        int wiresPerChannel=10; //Rows of grid
+        int channels=30; //Columns of grid
+        int padRadius=25000;
+        int padHeaderOffsetLeft=0; //Vertical offset on left side of header
+        int padHeaderOffsetRight=padHeaderOffsetLeft+3000; //Vertical offset on right side of header.  Difference between left and right should exceed linewidth.
+        int wireWidth=2000;
+        int wireSpace=3000;
+        int notchWidth=1000;
+        int wirePitch=wireWidth+wireSpace;
+        int wireWidthHalf=wireWidth/2;
+        int circleVerticeQuadrant=3;
+        int circleVertices=circleVerticeQuadrant*4; //ensure the number of vertices per circle is a multiple of 4
+        int level1=50000; //Bottom of header polygon
+        int level2=56000; //Level where traces begin to slant
+        int level3=1500000; //Bottom of lower polygon
+        int offset1=3800; //Vertical step at top of slant
+        int offset2=4000; //Vertical step at bottom of slant, should be 4000
+        int nuisanceDRC=10; //Enter some positive value if getting nuisance drc results
+        int x,y;
+        bool mergeBefore=false;
+        bool sharpAngles=false;
+        bool testSlots=false;
+        string s;
+
+        layout->drawing->selectAll();
+        layout->drawing->deleteSelect();
+        
+        cell *c=layout->drawing->currentCell;
+  		layout->drawing->currentCell->cellName = "interconnect"+connectionLayer;
+		layers::num[connectionLayer].name = "Interconnect";
+
+        for (x=0;x<channels;x++){
+                 for (y=0;y<wiresPerChannel;y++){
+                 
+                         int verticalLineXOffset=-padRadius-y*wirePitch;
+                         int channelCount=(wiresPerChannel-y);
+                         int arrayCount=x*wiresPerChannel+channelCount;
+   
+                         point center;
+                         center.setX(x* connectionGridX);
+                         center.setY(y* connectionGridY);
+                         c->addCircle(connectionLayer,center,padRadius,circleVertices);
+
+                         pointArray pa;
+                         pa.attachPoint(center+point(0,-padRadius));
+                         pa.attachPoint(center+point(-padRadius,0));
+                         pa.attachPoint(center+point(-wireWidth+verticalLineXOffset,-padRadius-padHeaderOffsetLeft));
+                         pa.attach(center.x()-wireWidth+verticalLineXOffset,-level1);
+                         pa.attach(center.x()+verticalLineXOffset,-level1);
+                         pa.attachPoint(center+point(verticalLineXOffset,-padRadius-padHeaderOffsetRight));
+                         c->addPolygon(pa,connectionLayer);
+ 
+                         pa.resize(0);
+                         pa.attach(center.x()+verticalLineXOffset-wireWidthHalf,-level1);
+                         pa.attach(center.x()+verticalLineXOffset-wireWidthHalf,-level2-channelCount*offset1);
+                         pa.attach(arrayCount*wirePitch-wireWidthHalf-connectionGridX+padRadius,-level2-arrayCount*offset2);
+                         pa.attach(arrayCount*wirePitch-wireWidthHalf-connectionGridX+padRadius,-level3);
+                         c->addPath(pa,connectionLayer,wireWidth);
+                         
+                 }
+                
+        }
+        
+        layout->drawing->selectVisible();
+		layout->drawing->toPolygon();
+
+   		layout->drcTool->errorLayer=drcLayer;
+   		layers::num[drcLayer].name = "DRC";		
+        layout->drcTool->clearDRC();
+        layout->drcTool->clearViolationView();
+        layout->drcTool->result="DRC results: \r\n";
+        
+		layout->showStatus("Checking LINE width on layer " + connectionLayer);
+		layout->drcTool->ruleName=("Layer "+s.setNum(connectionLayer)+" line width");
+		layout->drcTool->minimumSize(wireWidth-nuisanceDRC,connectionLayer,mergeBefore,sharpAngles);
+
+		layout->showStatus("Checking SPACE width on layer " + connectionLayer);
+		layout->drcTool->ruleName=("Layer "+s.setNum(connectionLayer)+" space width");
+		layout->drcTool->minimumElementDistance(wireSpace-nuisanceDRC,connectionLayer,mergeBefore);
+
+		layout->showStatus("Checking NOTCH width on layer " + connectionLayer);
+		layout->drcTool->ruleName=("Layer "+s.setNum(connectionLayer)+" notch width");
+		layout->drcTool->minimumNotchOnLayer(notchWidth,connectionLayer,mergeBefore,testSlots);
+
+   		layers::disableUnusedLayers(layout->drawing);
+   		layout->drawing->deselectAll();
+        return 0;
+}

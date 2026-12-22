@@ -1,0 +1,23 @@
+#!/usr/bin/layout
+#name=devices/barcode
+#help=A Code 128 barcode is drawn between two corner points.
+
+// setCode128 selects the encoding. data is the text to encode.
+// placeBarcode draws one box per bar between the two corners, on the
+// active layer. A correct run adds more than one box.
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "barcode";
+
+  layout->drawing->activeLayer = 1;
+  layout->barcodeTool->setCode128();
+  layout->barcodeTool->data = "LE";
+  layout->barcodeTool->placeBarcode(point(0, 0), point(4000, 800));
+
+  c->selectAll();
+  if (c->countSelectBox() < 2) return 1;
+  cout("ok: barcode\n");
+  return 0;
+}

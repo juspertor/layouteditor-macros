@@ -1,0 +1,42 @@
+#!/usr/bin/layout
+#name=learning/04-struct
+#help=A Pad struct holds width, height, and pitch and stamps a row of boxes.
+
+// Learning C++ for LayoutEditor scripts: struct.
+//
+// A struct bundles values that belong together. Pad is the size of one
+// rectangle and the distance from one rectangle to the next. The brace
+// list fills the fields in the order they are declared. A correct run
+// stamps three boxes of 200 by 400, pitched 800 apart.
+
+struct Pad {
+  int width;
+  int height;
+  int pitch;
+};
+
+int stamp(cell *target, Pad pad, int count) {
+  int i;
+  for (i = 0; i < count; i++) {
+    target->addBox(i * pad.pitch, 0, pad.width, pad.height, 1);
+  }
+  return count;
+}
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "struct-pad";
+
+  Pad pad = {200, 400, 800};
+  int n = stamp(c, pad, 3);
+  if (n != 3) return 1;
+  if (pad.width != 200) return 1;
+
+  c->selectAll();
+  if (c->countSelectBox() != 3) return 1;
+  if (c->maximum().x() != 1800) return 1;
+  if (c->maximum().y() != 400) return 1;
+  cout("ok: 04-struct\n");
+  return 0;
+}

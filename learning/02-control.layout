@@ -1,0 +1,36 @@
+#!/usr/bin/layout
+#name=learning/02-control
+#help=if, for, and while place a row of boxes and then stop.
+
+// Learning C++ for LayoutEditor scripts: control flow.
+//
+// if chooses a branch. for repeats a known number of times. while repeats
+// until a condition fails. A correct run leaves four boxes in a row. The
+// while loop does not add a fifth box, because the counter is already 4.
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "control";
+
+  int n = 4;
+  int i;
+  if (n > 0) {
+    for (i = 0; i < n; i++) {
+      c->addBox(i * 300, 0, 100, 100, 1);
+    }
+  } else {
+    return 1;
+  }
+
+  while (i < n) {
+    c->addBox(i * 300, 200, 100, 100, 1);
+    i++;
+  }
+
+  c->selectAll();
+  if (c->countSelectBox() != 4) return 1;
+  if (c->maximum().x() != 1000) return 1;
+  cout("ok: 02-control\n");
+  return 0;
+}

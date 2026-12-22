@@ -1,0 +1,46 @@
+#!/usr/bin/layout
+#name=devices/meander-resistor
+#help=Draw a meander resistor with two pads.
+
+// Purpose: draw a serpentine path and a pad at each end.
+// Parameters: turns=6, length=80000, pitch=8000, width=2000, pad=12000, layer=1.
+// Units: database units.
+
+int main() {
+  int turns = 6;
+  int length = 80000;
+  int pitch = 8000;
+  int width = 2000;
+  int pad = 12000;
+  int layer = 1;
+  int i;
+  pointArray pa;
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "meander-resistor";
+
+  pa.attach(0, 0);
+  for (i = 0; i < turns; i++) {
+    int y = i * pitch;
+    if (i % 2 == 0) {
+      pa.attach(length, y);
+      if (i + 1 < turns) pa.attach(length, y + pitch);
+    } else {
+      pa.attach(0, y);
+      if (i + 1 < turns) pa.attach(0, y + pitch);
+    }
+  }
+  c->addPath(pa, layer, width);
+  c->addBox(-pad / 2, -pad / 2, pad, pad, layer);
+  int endY = (turns - 1) * pitch;
+  int endX = ((turns - 1) % 2 == 0) ? length : 0;
+  c->addBox(endX - pad / 2, endY - pad / 2, pad, pad, layer);
+
+  c->selectAll();
+  if (c->countSelectPath() != 1) return 1;
+  if (c->countSelectBox() != 2) return 1;
+  if (c->maximum().x() < length) return 1;
+  cout("ok: meander-resistor\n");
+  return 0;
+}

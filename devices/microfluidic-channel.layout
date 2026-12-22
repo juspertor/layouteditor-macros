@@ -1,0 +1,30 @@
+#!/usr/bin/layout
+#name=devices/microfluidic-channel
+#help=Draw a microfluidic channel with two circular ports.
+
+// Purpose: draw one straight channel and a round port at each end.
+// Parameters: length=200000, width=20000, portRadius=30000, layer=1.
+// Units: database units.
+
+int main() {
+  int length = 200000;
+  int width = 20000;
+  int portRadius = 30000;
+  int layer = 1;
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "microfluidic-channel";
+
+  c->addBox(0, -width / 2, length, width, layer);
+  c->addCircle(layer, point(0, 0), portRadius, 32);
+  c->addCircle(layer, point(length, 0), portRadius, 32);
+
+  c->selectAll();
+  if (c->countSelectBox() != 1) return 1;
+  if (c->countSelectCircles() != 2) return 1;
+  if (c->maximum().x() < length) return 1;
+  if (c->areaLayer(layer) <= 0) return 1;
+  cout("ok: microfluidic-channel\n");
+  return 0;
+}

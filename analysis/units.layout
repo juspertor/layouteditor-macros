@@ -1,0 +1,20 @@
+#!/usr/bin/layout
+#name=analysis/units
+#help=userunits converts one user unit into database units.
+
+// userunits is the size of one database unit, measured in user units.
+// uuToDBU divides by that size. Setting userunits to 0.001 makes one
+// user unit equal 1000 database units. The previous value is restored.
+
+int main() {
+  double previous = layout->drawing->userunits;
+  layout->drawing->userunits = 0.001;
+  int dbu = layout->drawing->uuToDBU(1.0);
+  double back = layout->drawing->DBUToUu(1000);
+  layout->drawing->userunits = previous;
+
+  if (dbu != 1000) return 1;
+  if (back < 0.999 || back > 1.001) return 1;
+  cout("ok: units\n");
+  return 0;
+}

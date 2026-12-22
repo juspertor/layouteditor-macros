@@ -1,0 +1,30 @@
+#!/usr/bin/layout
+#name=geometry/cells
+#help=A top cell holds one reference to a leaf cell.
+
+// A leaf cell holds one box. The top cell does not copy that box; it
+// stores a reference. depend() returns the cell the reference points
+// at. A correct run finds the leaf name through that reference.
+
+int main() {
+  cell *leaf = layout->drawing->addCell()->thisCell;
+  leaf->cellName = "leaf";
+  leaf->addBox(0, 0, 50, 50, 1);
+
+  layout->drawing->newCell();
+  cell *top = layout->drawing->currentCell;
+  top->cellName = "top";
+  top->addCellref(leaf, point(1000, 2000));
+
+  element *ref = top->firstElement->thisElement;
+  if (ref == NULL) return 1;
+  if (!ref->isCellref()) return 1;
+  cell *found = ref->depend();
+  if (found == NULL) return 1;
+  if (found->cellName != "leaf") return 1;
+
+  found->selectAll();
+  if (found->countSelectBox() != 1) return 1;
+  cout("ok: cells\n");
+  return 0;
+}

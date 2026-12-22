@@ -1,0 +1,23 @@
+#!/usr/bin/layout
+#name=geometry/arc
+#help=A half-ring polygon from an inner and an outer radius.
+
+// addPolygonArc builds a polygon, not a circle element. The angles are
+// in degrees. 0 to 180 is the upper half of a ring from radius 300 to
+// radius 800. A correct run is one polygon that reaches x = 800.
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "arc";
+
+  c->addPolygonArc(point(0, 0), 300, 800, 0, 180, 1);
+
+  c->selectAll();
+  if (c->countSelectPolygon() != 1) return 1;
+  if (c->countSelectCircles() != 0) return 1;
+  if (c->maximum().x() < 790) return 1;
+  if (c->maximum().x() > 800) return 1;
+  cout("ok: arc\n");
+  return 0;
+}

@@ -1,0 +1,27 @@
+#!/usr/bin/layout
+#name=analysis/labels
+#help=A text label sits above each of four boxes.
+
+// setNum writes the loop index into a string. The text is a separate
+// element on layer 2, so it can be counted without counting the boxes.
+// A correct run has four boxes and four texts.
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "labels";
+
+  int i;
+  for (i = 0; i < 4; i++) {
+    c->addBox(i * 1000, 0, 200, 200, 1);
+    string label;
+    label.setNum(i);
+    c->addText(2, point(i * 1000, 300), label);
+  }
+
+  c->selectAll();
+  if (c->countSelectBox() != 4) return 1;
+  if (c->countSelectText() != 4) return 1;
+  cout("ok: labels\n");
+  return 0;
+}

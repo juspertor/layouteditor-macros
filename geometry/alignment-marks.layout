@@ -1,0 +1,44 @@
+#!/usr/bin/layout
+#name=geometry/alignment-marks
+#help=Draw four alignment marks, each a cross inside a square frame.
+
+// Purpose: place one alignment mark at each corner of a 200 um by 200 um field.
+// Parameters: markSize=20000, arm=4000, frame=2000, field=200000, layer=1.
+// Units: database units. With the default database unit of 1 nm, 1000 is 1 um.
+
+int main() {
+  int markSize = 20000;
+  int arm = 4000;
+  int frame = 2000;
+  int field = 200000;
+  int layer = 1;
+  int i;
+  int x[4];
+  int y[4];
+  x[0] = 0; y[0] = 0;
+  x[1] = field; y[1] = 0;
+  x[2] = 0; y[2] = field;
+  x[3] = field; y[3] = field;
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "alignment-marks";
+
+  for (i = 0; i < 4; i++) {
+    int cx = x[i];
+    int cy = y[i];
+    c->addBox(cx - arm, cy - arm / 4, 2 * arm, arm / 2, layer);
+    c->addBox(cx - arm / 4, cy - arm, arm / 2, 2 * arm, layer);
+    c->addBox(cx - markSize / 2, cy - markSize / 2, markSize, frame, layer);
+    c->addBox(cx - markSize / 2, cy + markSize / 2 - frame, markSize, frame, layer);
+    c->addBox(cx - markSize / 2, cy - markSize / 2, frame, markSize, layer);
+    c->addBox(cx + markSize / 2 - frame, cy - markSize / 2, frame, markSize, layer);
+  }
+
+  c->selectAll();
+  if (c->countSelectBox() != 24) return 1;
+  if (c->maximum().x() < field) return 1;
+  if (c->maximum().y() < field) return 1;
+  cout("ok: alignment-marks\n");
+  return 0;
+}

@@ -1,0 +1,36 @@
+#!/usr/bin/layout
+#name=learning/03-functions
+#help=Two functions share the name place and are chosen by the argument types.
+
+// Learning C++ for LayoutEditor scripts: functions and overloading.
+//
+// A function is declared before it is used here, which keeps the example
+// easy to read. Two functions may share one name when their arguments
+// differ. place(cell, x, y) and place(cell, point) both add a 200 by 200
+// box. A correct run leaves two boxes.
+
+element *place(cell *target, int x, int y) {
+  return target->addBox(x, y, 200, 200, 1);
+}
+
+element *place(cell *target, point origin) {
+  return target->addBox(origin.x(), origin.y(), 200, 200, 1);
+}
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "functions";
+
+  place(c, 0, 0);
+  point p;
+  p.set(800, 0);
+  place(c, p);
+
+  c->selectAll();
+  if (c->countSelectBox() != 2) return 1;
+  if (c->minimum().x() != 0) return 1;
+  if (c->maximum().x() != 1000) return 1;
+  cout("ok: 03-functions\n");
+  return 0;
+}

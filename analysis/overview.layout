@@ -1,0 +1,38 @@
+#!/usr/bin/layout
+#name=analysis/overview
+#help=Generate an overview of all cells.
+
+// Purpose: place one reference to every cell on a grid in a new cell.
+// Parameters: none. Spacing is the largest cell bounding box.
+// Units: database units.
+
+int  main() {
+ stringList cellNames;
+ cellList *cells=layout->drawing->firstCell;
+ point min; min.set(0,0);
+ point max; max.set(0,0);
+  while (cells!=NULL){  
+   if (cells->thisCell!=NULL){
+       cells->thisCell->minimum(&min);
+       cells->thisCell->maximum(&max);
+       cellNames.append(cells->thisCell->cellName);
+   }
+   cells=cells->nextCell;
+  }
+  int spaceX=max.x()-min.x();
+  int spaceY=max.y()-min.y();
+  int num = cellNames.size();
+  int row= math::sqrt(num);
+  int x=0;
+  int y=0;
+  int i;
+  layout->drawing->newCell();
+  for (i=0;i<num;i++){
+      layout->drawing->point(x*spaceX,y*spaceY);
+      layout->drawing->cellRef(cellNames.at(i));
+      x=x+1;
+      if (x>row) { x=0; y++;}
+  }
+ layout->drawing->scaleFull();
+ return 0;
+}

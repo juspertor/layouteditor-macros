@@ -1,0 +1,38 @@
+#!/usr/bin/layout
+#name=analysis/hierarchy
+#help=Print cell references with the hierarchy of the current cell.
+
+// Purpose: walk cell references and write the tree into the text editor.
+// Parameters: none.
+// Units: none.
+// Manual test: needs an open design and the text editor.
+
+string result="";
+
+void printCellHierarchy(cell *c,int level){
+        elementList *el=c->firstElement;  
+        while (el!=NULL){
+                 if (el->thisElement!=NULL)
+                         if (el->thisElement->isCellref())  {
+                                 for (int i=0; i<level; ++i) result+= "  ";
+                                 result+=el->thisElement->depend()->cellName+"\n";
+                                 printCellHierarchy(el->thisElement->depend(),level+1);
+                 }
+                 el=el->nextElement;
+        }
+}
+
+
+int main(){
+  printCellHierarchy(layout->drawing->currentCell,0);
+
+      textEdit *te=project::getCentralTextEditor();
+      if (te->drawing->text()!="") {
+            te->newFile();
+            te->setFile(te->countFiles()-1);
+            }
+      te->setText(result);
+      te->drawing->title="Hierarchy of the design";
+      te->drawing->setModifySaved();
+      return 0;
+} 

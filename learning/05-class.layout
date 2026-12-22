@@ -1,0 +1,41 @@
+#!/usr/bin/layout
+#name=learning/05-class
+#help=A Ring class stores a radius and draws a circle into a cell.
+
+// Learning C++ for LayoutEditor scripts: class.
+//
+// A class is a struct with functions that belong to the data. Those
+// functions are methods. The constructor has the same name as the class
+// and runs when the object is created. radius is private, so main reads
+// it through size(). A correct run draws one circle of radius 400.
+
+class Ring {
+public:
+  Ring(int radius) : radius(radius) {}
+
+  void draw(cell *target, int layer) {
+    target->addCircle(layer, point(0, 0), radius, 16);
+  }
+
+  int size() { return radius; }
+
+private:
+  int radius;
+};
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "class-ring";
+
+  Ring ring(400);
+  if (ring.size() != 400) return 1;
+  ring.draw(c, 1);
+
+  c->selectAll();
+  if (c->countSelectCircles() != 1) return 1;
+  if (c->maximum().x() < 390) return 1;
+  if (c->maximum().x() > 400) return 1;
+  cout("ok: 05-class\n");
+  return 0;
+}

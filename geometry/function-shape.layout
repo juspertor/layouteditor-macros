@@ -1,0 +1,31 @@
+#!/usr/bin/layout
+#name=geometry/function-shape
+#help=A polygon follows y = x * x / 10.
+
+// The vertices come from a formula. x runs from -100 to 100. Integer
+// division makes y exact: at x = 100, y is 1000. addPolygon closes the
+// outline. A correct run is one polygon whose top is y = 1000 and whose
+// bottom is y = 0.
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "function-shape";
+
+  pointArray pa;
+  int x;
+  for (x = -100; x <= 100; x = x + 20) {
+    int y = x * x / 10;
+    pa.attach(x, y);
+  }
+  c->addPolygon(pa, 1);
+
+  c->selectAll();
+  if (c->countSelectPolygon() != 1) return 1;
+  if (c->minimum().y() != 0) return 1;
+  if (c->maximum().y() != 1000) return 1;
+  if (c->minimum().x() != -100) return 1;
+  if (c->maximum().x() != 100) return 1;
+  cout("ok: function-shape\n");
+  return 0;
+}

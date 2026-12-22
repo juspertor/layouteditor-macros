@@ -1,0 +1,39 @@
+#!/usr/bin/layout
+#name=geometry/resolution-test-pattern
+#help=Draw line and space groups with decreasing pitch.
+
+// Purpose: draw five groups of five bars. Each group uses a smaller width
+// and spacing so a process resolution can be compared.
+// Parameters: startWidth=4000, groups=5, bars=5, height=40000, layer=1.
+// Units: database units.
+
+int main() {
+  int startWidth = 4000;
+  int groups = 5;
+  int bars = 5;
+  int height = 40000;
+  int layer = 1;
+  int g, b;
+  int x = 0;
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "resolution-test-pattern";
+
+  for (g = 0; g < groups; g++) {
+    int w = startWidth / (g + 1);
+    if (w < 1) w = 1;
+    for (b = 0; b < bars; b++) {
+      c->addBox(x, 0, w, height, layer);
+      x = x + 2 * w;
+    }
+    x = x + startWidth;
+  }
+
+  c->selectAll();
+  if (c->countSelectBox() != 25) return 1;
+  if (c->maximum().y() != height) return 1;
+  if (c->areaLayer(layer) <= 0) return 1;
+  cout("ok: resolution-test-pattern\n");
+  return 0;
+}

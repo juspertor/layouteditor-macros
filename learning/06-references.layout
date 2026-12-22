@@ -1,0 +1,51 @@
+#!/usr/bin/layout
+#name=learning/06-references
+#help=An int reference updates the caller, and an element pointer moves a box.
+
+// Learning C++ for LayoutEditor scripts: references and pointers.
+//
+// A normal argument is a copy. int& is another name for the caller's
+// variable, so widen changes the original. element* points at a shape
+// already in the cell. The loop walks the element list and moves each
+// box 250 database units to the right. A correct run leaves the box
+// starting at x = 250.
+
+void widen(int &width) {
+  width = width + 50;
+}
+
+void shift(element *shape, int dx) {
+  pointArray pa = shape->getPoints();
+  int i;
+  for (i = 0; i < pa.size(); i++) {
+    point p = pa.point(i);
+    p.setX(p.x() + dx);
+    pa.setPoint(i, p);
+  }
+  shape->setPoints(pa);
+}
+
+int main() {
+  int width = 200;
+  widen(width);
+  if (width != 250) return 1;
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "references";
+  c->addBox(0, 0, width, 100, 1);
+
+  elementList *el = c->firstElement;
+  while (el != NULL) {
+    element *shape = el->thisElement;
+    if (shape != NULL) {
+      if (shape->isBox()) shift(shape, 250);
+    }
+    el = el->nextElement;
+  }
+
+  if (c->minimum().x() != 250) return 1;
+  if (c->maximum().x() != 500) return 1;
+  cout("ok: 06-references\n");
+  return 0;
+}

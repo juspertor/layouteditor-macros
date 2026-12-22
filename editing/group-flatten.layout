@@ -1,0 +1,36 @@
+#!/usr/bin/layout
+#name=editing/group-flatten
+#help=Move selected boxes into a new cell, reference it, then flatten.
+
+// group moves the selected shapes into the other cell. It does not
+// insert a reference, so the macro adds one at the origin. flatSelect
+// replaces that selected reference with the shapes. A correct run has
+// the two boxes back in the top cell.
+
+int main() {
+  layout->drawing->newCell();
+  cell *top = layout->drawing->currentCell;
+  top->cellName = "group-flatten";
+  top->addBox(0, 0, 100, 100, 1);
+  top->addBox(300, 0, 100, 100, 1);
+
+  cell *grouped = layout->drawing->addCell()->thisCell;
+  grouped->cellName = "grouped";
+  top->selectAll();
+  top->group(grouped);
+
+  top->selectAll();
+  if (top->countSelectBox() != 0) return 1;
+  grouped->selectAll();
+  if (grouped->countSelectBox() != 2) return 1;
+  grouped->deselectAll();
+
+  top->addCellref(grouped, point(0, 0));
+  top->selectAll();
+  top->flatSelect();
+  top->selectAll();
+  if (top->countSelectBox() != 2) return 1;
+  if (top->countSelectCellref() != 0) return 1;
+  cout("ok: group-flatten\n");
+  return 0;
+}

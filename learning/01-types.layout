@@ -1,0 +1,44 @@
+#!/usr/bin/layout
+#name=learning/01-types
+#help=Types, comments, and main. A point is stored and drawn as a box.
+
+// Learning C++ for LayoutEditor scripts: types and main.
+//
+// A macro is a text file. The first line marks it as a LayoutEditor macro.
+// main is the function that runs. Return 0 when the self-check passes and
+// 1 when it does not. A correct run draws one box whose lower left corner
+// is the point (1000, 900).
+
+int main() {
+  // A line comment. The block below is a comment too.
+  /* Types you will use most often:
+     int, bool, double, string, and point. */
+
+  int count = 6;
+  bool ok = true;
+  double pitch = 6.25;
+  string name = "pad";
+
+  point origin;
+  origin.setX(1000);
+  origin.setY(900);
+
+  if (!ok) return 1;
+  if (count != 6) return 1;
+  if (pitch != 6.25) return 1;
+  if (name != "pad") return 1;
+  if (origin.x() != 1000) return 1;
+  if (origin.y() != 900) return 1;
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "types";
+  c->addBox(origin.x(), origin.y(), count * 100, 200, 1);
+
+  c->selectAll();
+  if (c->countSelectBox() != 1) return 1;
+  if (c->minimum().x() != 1000) return 1;
+  if (c->minimum().y() != 900) return 1;
+  cout("ok: 01-types\n");
+  return 0;
+}

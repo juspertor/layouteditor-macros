@@ -1,0 +1,35 @@
+#!/usr/bin/layout
+#name=geometry/radial-array
+#help=Eight references to one leaf sit on a circle.
+
+// cos and sin are taken from the math class. The angle is in radians.
+// Each reference is placed 2000 database units from the origin. A
+// correct run has eight references and no copied boxes in the top cell.
+
+int main() {
+  cell *leaf = layout->drawing->addCell()->thisCell;
+  leaf->cellName = "pip";
+  leaf->addCircle(1, point(0, 0), 100, 8);
+
+  layout->drawing->newCell();
+  cell *top = layout->drawing->currentCell;
+  top->cellName = "radial";
+
+  int i;
+  int n = 8;
+  for (i = 0; i < n; i++) {
+    double angle = math::pi * 2.0 * i / n;
+    double xd = math::cos(angle) * 2000;
+    double yd = math::sin(angle) * 2000;
+    int x = xd;
+    int y = yd;
+    top->addCellref(leaf, point(x, y));
+  }
+
+  top->selectAll();
+  if (top->countSelectCellref() != 8) return 1;
+  if (top->countSelectBox() != 0) return 1;
+  if (top->maximum().x() < 1900) return 1;
+  cout("ok: radial-array\n");
+  return 0;
+}

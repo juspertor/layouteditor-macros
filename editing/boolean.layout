@@ -1,0 +1,49 @@
+#!/usr/bin/layout
+#name=editing/boolean
+#help=Intersection, difference, and union of two overlapping boxes.
+
+// The two source rectangles overlap in a 500 by 500 square. addA and
+// addB load those rectangles without using the selection. The result
+// of each operation is written on the active layer. A correct run has
+// intersection area 250000, difference area 750000, and union area
+// 1750000.
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "boolean";
+
+  rect a;
+  a.set(0, 0, 1000, 1000);
+  rect b;
+  b.set(500, 500, 1500, 1500);
+  c->addBox(a, 1);
+  c->addBox(b, 2);
+
+  layout->booleanTool->clear();
+  layout->booleanTool->addA(a);
+  layout->booleanTool->addB(b);
+  layout->drawing->activeLayer = 3;
+  layout->booleanTool->aMultiB();
+
+  layout->booleanTool->clear();
+  layout->booleanTool->addA(a);
+  layout->booleanTool->addB(b);
+  layout->drawing->activeLayer = 4;
+  layout->booleanTool->aMinusB();
+
+  layout->booleanTool->clear();
+  layout->booleanTool->addA(a);
+  layout->booleanTool->addB(b);
+  layout->drawing->activeLayer = 5;
+  layout->booleanTool->aPlusB();
+
+  double intersection = c->areaLayer(3);
+  double difference = c->areaLayer(4);
+  double uni = c->areaLayer(5);
+  if (intersection < 249999 || intersection > 250001) return 1;
+  if (difference < 749999 || difference > 750001) return 1;
+  if (uni < 1749999 || uni > 1750001) return 1;
+  cout("ok: boolean\n");
+  return 0;
+}

@@ -1,0 +1,35 @@
+#!/usr/bin/layout
+#name=editing/select-path-width
+#help=Select all paths with an entered width.
+
+// Purpose: ask for a width and select every path of that width.
+// Parameters: dialog default 0, 3 decimal places.
+// Units: the entered width is in user units.
+// Manual test: the dialog needs a window.
+
+int  main() {
+  double d=layout->getDouble("select width","enter width:",0, 3);
+  int w=d/layout->drawing->userunits;
+
+  cellList *cells=layout->drawing->firstCell;
+
+  while (cells!=NULL){  
+    if (cells->thisCell!=NULL){
+       cells->thisCell->deselectAll();
+       elementList *l=cells->thisCell->firstElement;
+       cells->thisCell->deselectAll();
+
+       while (l!=NULL) {
+         if (l->thisElement!=NULL) {
+             if ((l->thisElement->getWidth()== w) &&
+                   l->thisElement->isPath() ){
+                   l->thisElement->selectAll();
+              }
+        }
+        l=l->nextElement;
+    }
+    }
+    cells=cells->nextCell;
+  }
+  return 0;
+}

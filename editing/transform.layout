@@ -1,0 +1,38 @@
+#!/usr/bin/layout
+#name=editing/transform
+#help=Move, scale, and rotate the selected box.
+
+// selectAll marks every element. moveSelect shifts that selection.
+// scaleSelect grows it about a pivot. rotateSelect turns it about a
+// pivot and keeps the area. A correct run starts at x = 0, moves to
+// x = 500, scales the width from 1000 to 2000, then still has one box
+// of the same area.
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "transform";
+  c->addBox(0, 0, 1000, 400, 1);
+
+  c->selectAll();
+  c->moveSelect(point(500, 0));
+  if (c->minimum().x() != 500) return 1;
+  if (c->maximum().x() != 1500) return 1;
+
+  c->selectAll();
+  c->scaleSelect(point(500, 0), 2);
+  if (c->minimum().x() != 500) return 1;
+  if (c->maximum().x() != 2500) return 1;
+  if (c->maximum().y() != 800) return 1;
+
+  double areaBefore = c->areaSelected();
+  c->selectAll();
+  c->rotateSelect(90, point(500, 0));
+  double areaAfter = c->areaSelected();
+  if (areaAfter < areaBefore - 1) return 1;
+  if (areaAfter > areaBefore + 1) return 1;
+  c->selectAll();
+  if (c->countSelectBox() != 1) return 1;
+  cout("ok: transform\n");
+  return 0;
+}

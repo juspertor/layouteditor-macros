@@ -1,0 +1,50 @@
+#!/usr/bin/layout
+#name=analysis/label-polygon-vertices
+#help=Label every vertex of the selected polygons.
+
+// Purpose: write the vertex index and user-unit coordinates next to
+// each vertex of selected polygons. Shared vertices get combined labels.
+// Parameters: text on layer 7, width -15.
+// Units: coordinates in the label are user units.
+// Manual test: select at least one polygon first.
+
+int main(){
+
+elementList *el=layout->drawing->currentCell->firstElement;
+while (el!=NULL) {
+	 if (el->thisElement!=NULL) {
+            if (el->thisElement->select) {
+                 pointArray pa=el->thisElement->getPoints();
+		    stringList sl;
+                  for (int i=0;i<pa.size();++i){
+                     sl.append("");
+                     int pos=i;
+                     for (int k=0;k<i;++k) {
+                           if (pa.point(k)==pa.point(i)) {
+                                pos=k;
+                                break;
+				}
+                     }
+                     string s=sl.at(pos);
+                     string num; num.setNum(i);
+                     if (s.length()>0) s=s+"+"+num;
+                     else s=num;
+                     sl.set(pos,s);
+		   }
+                 for (int i=0;i<pa.size();++i){
+                        string s=sl.at(i);
+                        if (s.length()>0) {
+                                  string x,y;
+                                  x.setNum(layout->drawing->userunits*pa.point(i).x());
+                                  y.setNum(layout->drawing->userunits*pa.point(i).y());
+                                  element *e=layout->drawing->currentCell->addText(7,pa.point(i),s+" (x="+x+",y="+y+")");
+                                  e->setWidth(-15);
+                        }
+		   }
+		}
+	 }
+	el=el->nextElement;
+}
+
+return 0;
+}

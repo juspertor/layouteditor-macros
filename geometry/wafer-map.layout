@@ -1,0 +1,56 @@
+#!/usr/bin/layout
+#name=geometry/wafer-map
+#help=Draw a wafer outline with dies and dicing lanes.
+
+// Purpose: draw a wafer circle and a grid of dies that fit inside it,
+// with a street between neighbouring dies.
+// Parameters: waferRadius=100000, die=18000, street=2000, layerWafer=1, layerDie=2, layerStreet=3.
+// Units: database units.
+
+int main() {
+  int waferRadius = 100000;
+  int die = 18000;
+  int street = 2000;
+  int pitch = die + street;
+  int layerWafer = 1;
+  int layerDie = 2;
+  int layerStreet = 3;
+  int x, y;
+  int dies = 0;
+  int streets = 0;
+  double limit = waferRadius - die;
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "wafer-map";
+
+  c->addCircle(layerWafer, point(0, 0), waferRadius, 64);
+
+  for (x = -waferRadius; x + die <= waferRadius; x = x + pitch) {
+    for (y = -waferRadius; y + die <= waferRadius; y = y + pitch) {
+      double cx = x + die / 2.0;
+      double cy = y + die / 2.0;
+      if (cx * cx + cy * cy < limit * limit) {
+        c->addBox(x, y, die, die, layerDie);
+        dies++;
+      }
+    }
+  }
+
+  for (x = -waferRadius; x + die + street <= waferRadius; x = x + pitch) {
+    c->addBox(x + die, -waferRadius, street, 2 * waferRadius, layerStreet);
+    streets++;
+  }
+  for (y = -waferRadius; y + die + street <= waferRadius; y = y + pitch) {
+    c->addBox(-waferRadius, y + die, 2 * waferRadius, street, layerStreet);
+    streets++;
+  }
+
+  if (dies < 20) return 1;
+  if (streets < 2) return 1;
+  c->selectAll();
+  if (c->countSelectCircles() != 1) return 1;
+  if (c->countSelectBox() != dies + streets) return 1;
+  cout("ok: wafer-map\n");
+  return 0;
+}

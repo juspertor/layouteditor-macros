@@ -1,0 +1,42 @@
+#!/usr/bin/layout
+#name=devices/mems-comb-drive
+#help=Draw a MEMS comb drive with fixed and moving fingers.
+
+// Purpose: draw two fixed combs and one moving comb with overlapping fingers.
+// Parameters: fingers=8, fingerLength=40000, fingerWidth=3000, gap=3000,
+// overlap=20000, beam=80000, layerFixed=1, layerMove=2.
+// Units: database units.
+
+int main() {
+  int fingers = 8;
+  int fingerLength = 40000;
+  int fingerWidth = 3000;
+  int gap = 3000;
+  int overlap = 20000;
+  int beam = 80000;
+  int layerFixed = 1;
+  int layerMove = 2;
+  int pitch = fingerWidth + gap;
+  int i;
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "mems-comb-drive";
+
+  c->addBox(0, 0, beam, fingerWidth, layerFixed);
+  c->addBox(0, (fingers + 1) * pitch, beam, fingerWidth, layerFixed);
+  for (i = 0; i < fingers; i++) {
+    int y = (i + 1) * pitch;
+    c->addBox(beam - fingerLength, y, fingerLength, fingerWidth, layerFixed);
+    c->addBox(beam - overlap, y + pitch / 2, fingerLength, fingerWidth, layerMove);
+  }
+  c->addBox(beam - overlap + fingerLength, pitch, fingerWidth, fingers * pitch, layerMove);
+  c->addBox(beam - overlap + fingerLength + fingerWidth, (fingers * pitch) / 2, beam, fingerWidth, layerMove);
+
+  c->selectAll();
+  if (c->countSelectBox() != 2 + 2 * fingers + 2) return 1;
+  if (c->areaLayer(layerFixed) <= 0) return 1;
+  if (c->areaLayer(layerMove) <= 0) return 1;
+  cout("ok: mems-comb-drive\n");
+  return 0;
+}

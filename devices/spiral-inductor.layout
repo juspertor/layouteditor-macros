@@ -1,0 +1,56 @@
+#!/usr/bin/layout
+#name=devices/spiral-inductor
+#help=Draw a rectangular spiral inductor with an underpass.
+
+// Purpose: draw a rectangular spiral from the outside in, then an underpass
+// from the inner end to an outer pad. This drawing is a geometry example.
+// Parameters: turns=4, outer=80000, width=4000, space=4000, layer=1, underLayer=2.
+// Units: database units.
+
+int main() {
+  int turns = 4;
+  int outer = 80000;
+  int width = 4000;
+  int space = 4000;
+  int layer = 1;
+  int underLayer = 2;
+  int pitch = width + space;
+  int i;
+  pointArray pa;
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "spiral-inductor";
+
+  int x0 = 0;
+  int y0 = 0;
+  int x1 = outer;
+  int y1 = outer;
+  pa.attach(x0, y0);
+  for (i = 0; i < turns; i++) {
+    pa.attach(x1, y0);
+    pa.attach(x1, y1);
+    pa.attach(x0 + pitch, y1);
+    pa.attach(x0 + pitch, y0 + pitch);
+    x0 = x0 + pitch;
+    y0 = y0 + pitch;
+    x1 = x1 - pitch;
+    y1 = y1 - pitch;
+  }
+  c->addPath(pa, layer, width);
+
+  pointArray under;
+  under.attach(x0, y0);
+  under.attach(x0, -20000);
+  under.attach(-20000, -20000);
+  c->addPath(under, underLayer, width);
+  c->addBox(-24000, -24000, 8000, 8000, underLayer);
+  c->addBox(-4000, -4000, 8000, 8000, layer);
+
+  c->selectAll();
+  if (c->countSelectPath() != 2) return 1;
+  if (c->countSelectBox() != 2) return 1;
+  if (c->maximum().x() < outer) return 1;
+  cout("ok: spiral-inductor\n");
+  return 0;
+}

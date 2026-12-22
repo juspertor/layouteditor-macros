@@ -1,0 +1,33 @@
+#!/usr/bin/layout
+#name=geometry/grid-array
+#help=One cell reference array places a 4 by 3 grid of a leaf cell.
+
+// The point array has three points: the origin, the column step, and
+// the row step. nx and ny are the number of columns and rows. The top
+// cell stores a single array element, not twelve copies. A correct run
+// has one cell-reference array that points at the leaf.
+
+int main() {
+  cell *leaf = layout->drawing->addCell()->thisCell;
+  leaf->cellName = "dot";
+  leaf->addBox(0, 0, 100, 80, 1);
+
+  layout->drawing->newCell();
+  cell *top = layout->drawing->currentCell;
+  top->cellName = "grid";
+
+  pointArray grid;
+  grid.attach(0, 0);
+  grid.attach(300, 0);
+  grid.attach(0, 200);
+  top->addCellrefArray(leaf, grid, 4, 3);
+
+  element *array = top->firstElement->thisElement;
+  if (array == NULL) return 1;
+  if (!array->isCellrefArray()) return 1;
+  if (array->depend()->cellName != "dot") return 1;
+  top->selectAll();
+  if (top->countSelectCellrefarray() != 1) return 1;
+  cout("ok: grid-array\n");
+  return 0;
+}

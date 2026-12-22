@@ -1,0 +1,40 @@
+#!/usr/bin/layout
+#name=editing/extract-multi-layers
+#help=Keep more than one layer and delete the other shapes.
+
+// Purpose: delete every shape that is not on the listed layers.
+// Parameters: keep layers 1, 3, 5, 7, 9, and 11. Cell references stay.
+// Units: layer numbers.
+// Manual test: run on a design that already has shapes.
+
+int main() {
+  cellList *cells=layout->drawing->firstCell;
+
+  while (cells!=NULL){  
+       if (cells->thisCell!=NULL){
+       elementList *l=cells->thisCell->firstElement;
+       cells->thisCell->selectAll();
+
+      while (l!=NULL) {
+               if (l->thisElement!=NULL) {
+		    if (l->thisElement->isCellref()) l->thisElement->deselectAll();
+                   else if (l->thisElement->isCellrefArray()) l->thisElement->deselectAll();
+                   else {
+		       int layer=l->thisElement->layerNum;
+		       if (layer==1) l->thisElement->deselectAll();
+		       if (layer==3) l->thisElement->deselectAll();
+		       if (layer==5) l->thisElement->deselectAll();
+		       if (layer==7) l->thisElement->deselectAll();
+		       if (layer==9) l->thisElement->deselectAll();
+		       if (layer==11) l->thisElement->deselectAll();
+                   }
+               }
+               l=l->nextElement;
+           }
+
+    cells->thisCell->deleteSelect();
+   }
+   cells=cells->nextCell;
+  }
+  return 0;
+}

@@ -1,0 +1,34 @@
+#!/usr/bin/layout
+#name=files/gds-roundtrip
+#help=Save the cell as GDS and open that file again.
+
+// The file is written in the system temp directory and removed before
+// the macro returns. After openFile the design is the file just
+// written, so the cell is found by name. A correct run still has one
+// 400 by 300 box.
+
+int main() {
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "ROUNDTRIP";
+  c->addBox(0, 0, 400, 300, 1);
+
+  string path = file::tempPath() + "/le-lib-gds-roundtrip.gds";
+  layout->drawing->saveFile(path);
+
+  file written;
+  written.filename = path;
+  if (!written.exists()) return 1;
+
+  layout->drawing->openFile(path);
+  cell *loaded = layout->drawing->findCell("ROUNDTRIP");
+  if (loaded == NULL) return 1;
+  loaded->selectAll();
+  if (loaded->countSelectBox() != 1) return 1;
+  if (loaded->maximum().x() != 400) return 1;
+  if (loaded->maximum().y() != 300) return 1;
+
+  written.remove();
+  cout("ok: gds-roundtrip\n");
+  return 0;
+}

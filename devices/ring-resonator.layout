@@ -1,0 +1,40 @@
+#!/usr/bin/layout
+#name=devices/ring-resonator
+#help=Draw a ring resonator next to a bus waveguide.
+
+// Purpose: draw a ring from an outer and an inner circle and a straight bus.
+// The ring is the outer circle minus the inner circle.
+// Parameters: radius=40000, ringWidth=2000, busWidth=2000, gap=1000, busLength=160000, layer=1.
+// Units: database units.
+
+int main() {
+  int radius = 40000;
+  int ringWidth = 2000;
+  int busWidth = 2000;
+  int gap = 1000;
+  int busLength = 160000;
+  int layer = 1;
+
+  layout->drawing->newCell();
+  cell *c = layout->drawing->currentCell;
+  c->cellName = "ring-resonator";
+
+  c->addCircle(10, point(0, 0), radius, 64);
+  c->addCircle(11, point(0, 0), radius - ringWidth, 64);
+  layout->booleanTool->boolOnLayer(10, 11, layer, "A-B");
+  c->deselectAll();
+  c->selectLayer(10);
+  c->deleteSelect();
+  c->deselectAll();
+  c->selectLayer(11);
+  c->deleteSelect();
+  c->deselectAll();
+
+  int busY = -(radius + gap + busWidth);
+  c->addBox(-busLength / 2, busY, busLength, busWidth, layer);
+
+  if (c->areaLayer(layer) <= 0) return 1;
+  if (c->maximum().x() < radius) return 1;
+  cout("ok: ring-resonator\n");
+  return 0;
+}
