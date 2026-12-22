@@ -3,14 +3,16 @@
 #help=Draw a wafer outline with dies and dicing lanes.
 
 // Purpose: draw a wafer circle and a grid of dies that fit inside it,
-// with a street between neighbouring dies.
-// Parameters: waferRadius=100000, die=18000, street=2000, layerWafer=1, layerDie=2, layerStreet=3.
-// Units: database units.
+// with a street between neighbouring dies. Streets end at the wafer edge.
+// Parameters: waferRadius=50000000, die=5000000, street=100000,
+// layerWafer=1, layerDie=2, layerStreet=3.
+// Units: database units. With a database unit of 1 nm, waferRadius is
+// 50 mm, so the wafer diameter is 100 mm. die is 5 mm and street is 0.1 mm.
 
 int main() {
-  int waferRadius = 100000;
-  int die = 18000;
-  int street = 2000;
+  int waferRadius = 50000000;
+  int die = 5000000;
+  int street = 100000;
   int pitch = die + street;
   int layerWafer = 1;
   int layerDie = 2;
@@ -38,12 +40,32 @@ int main() {
   }
 
   for (x = -waferRadius; x + die + street <= waferRadius; x = x + pitch) {
-    c->addBox(x + die, -waferRadius, street, 2 * waferRadius, layerStreet);
-    streets++;
+    int sx = x + die;
+    double xOuter = math::abs(sx);
+    if (math::abs(sx + street) > xOuter) xOuter = math::abs(sx + street);
+    if (xOuter < waferRadius) {
+      double yHalf = math::sqrt((double)waferRadius * (double)waferRadius - xOuter * xOuter);
+      int yStart = (int)(-yHalf);
+      int height = (int)yHalf - yStart;
+      if (height > 0) {
+        c->addBox(sx, yStart, street, height, layerStreet);
+        streets++;
+      }
+    }
   }
   for (y = -waferRadius; y + die + street <= waferRadius; y = y + pitch) {
-    c->addBox(-waferRadius, y + die, 2 * waferRadius, street, layerStreet);
-    streets++;
+    int sy = y + die;
+    double yOuter = math::abs(sy);
+    if (math::abs(sy + street) > yOuter) yOuter = math::abs(sy + street);
+    if (yOuter < waferRadius) {
+      double xHalf = math::sqrt((double)waferRadius * (double)waferRadius - yOuter * yOuter);
+      int xStart = (int)(-xHalf);
+      int width = (int)xHalf - xStart;
+      if (width > 0) {
+        c->addBox(xStart, sy, width, street, layerStreet);
+        streets++;
+      }
+    }
   }
 
   if (dies < 20) return 1;
@@ -51,6 +73,10 @@ int main() {
   c->selectAll();
   if (c->countSelectCircles() != 1) return 1;
   if (c->countSelectBox() != dies + streets) return 1;
+  if (c->maximum().x() > waferRadius) return 1;
+  if (c->maximum().y() > waferRadius) return 1;
+  if (c->minimum().x() < -waferRadius) return 1;
+  if (c->minimum().y() < -waferRadius) return 1;
   cout("ok: wafer-map\n");
   return 0;
 }

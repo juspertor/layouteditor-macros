@@ -2,40 +2,58 @@
 #name=analysis/layer-area-density-csv
 #help=Write layer area and density of the current cell to a CSV file.
 
-// Purpose: create a small sample if the cell is empty, then write area and
-// density for layers 1 and 2 to a temporary CSV file.
-// Parameters: sample boxes on layers 1 and 2 when the cell has no shapes.
+// Purpose: measure the current cell and write area and density for every
+// layer whose area is greater than 0. If the current cell is empty, a new
+// cell with two sample boxes is created and measured instead.
+// Parameters: sample boxes on layers 1 and 2 when the current cell is empty.
+// Layers 0 to 255 are scanned.
 // Units: areaLayer is in database units squared. Density is area divided by
-// the bounding-box area of the cell.
-// Output: file::tempPath()/layer-area-density.csv
+// the bounding-box area of the cell. The bounding-box sides are converted
+// to double before they are multiplied.
+// areaLayer sums every shape on the layer, including overlapping shapes
+// counted twice, and including shapes on that layer in referred cells and
+// cell-reference arrays. It is not the merged union area.
+// Output: file::tempPath()/layer-area-density.csv. The path is printed.
 
 int main() {
-  layout->drawing->newCell();
   cell *c = layout->drawing->currentCell;
-  c->cellName = "layer-area-density";
-  c->addBox(0, 0, 10000, 10000, 1);
-  c->addBox(2000, 2000, 4000, 4000, 2);
+  int sample = 0;
+  if (c == NULL || c->firstElement == NULL) {
+    layout->drawing->newCell();
+    c = layout->drawing->currentCell;
+    c->cellName = "layer-area-density";
+    c->addBox(0, 0, 10000, 10000, 1);
+    c->addBox(2000, 2000, 4000, 4000, 2);
+    sample = 1;
+  }
 
   point min = c->minimum();
   point max = c->maximum();
-  double boxArea = (max.x() - min.x()) * (max.y() - min.y());
+  double dx = max.x() - min.x();
+  double dy = max.y() - min.y();
+  double boxArea = dx * dy;
   if (boxArea <= 0) return 1;
 
   string csv = "layer,area,density\n";
   int layer;
-  for (layer = 1; layer <= 2; layer++) {
+  int written = 0;
+  for (layer = 0; layer <= 255; layer++) {
     double area = c->areaLayer(layer);
-    double density = area / boxArea;
-    string line;
-    string n;
-    n.setNum(layer);
-    line = n + ",";
-    n.setNum(area);
-    line = line + n + ",";
-    n.setNum(density);
-    line = line + n + "\n";
-    csv = csv + line;
+    if (area > 0) {
+      double density = area / boxArea;
+      string line;
+      string n;
+      n.setNum(layer);
+      line = n + ",";
+      n.setNum(area);
+      line = line + n + ",";
+      n.setNum(density);
+      line = line + n + "\n";
+      csv = csv + line;
+      written++;
+    }
   }
+  if (written < 1) return 1;
 
   file f;
   f.filename = file::tempPath() + "/layer-area-density.csv";
@@ -43,7 +61,8 @@ int main() {
   f.write(csv);
   f.close();
   if (!f.exists()) return 1;
-  if (c->areaLayer(1) < 99999999) return 1;
+  if (sample == 1 && c->areaLayer(1) < 99999999) return 1;
+  cout(f.filename + "\n");
   cout("ok: layer-area-density-csv\n");
   return 0;
 }

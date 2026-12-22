@@ -2,7 +2,8 @@
 #name=devices/grid-interconnection
 #help=Create a wiring interconnection to a grid of pads.
 
-// Purpose: draw a pad grid and route one wire per pad, then run a DRC.
+// Purpose: create a new cell, draw a pad grid, route one wire per pad,
+// then run a DRC. The previously current cell is left unchanged.
 // Parameters: connectionLayer=1, drcLayer=151, connectionGridX=100000,
 // connectionGridY=120000, wiresPerChannel=10, channels=30, padRadius=25000,
 // wireWidth=2000, wireSpace=3000.
@@ -38,11 +39,9 @@ int main()
         bool testSlots=false;
         string s;
 
-        layout->drawing->selectAll();
-        layout->drawing->deleteSelect();
-        
+        layout->drawing->newCell();
         cell *c=layout->drawing->currentCell;
-  		layout->drawing->currentCell->cellName = "interconnect"+connectionLayer;
+  		c->cellName = "interconnect"+connectionLayer;
 		layers::num[connectionLayer].name = "Interconnect";
 
         for (x=0;x<channels;x++){

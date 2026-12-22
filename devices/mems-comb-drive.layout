@@ -2,9 +2,12 @@
 #name=devices/mems-comb-drive
 #help=Draw a MEMS comb drive with fixed and moving fingers.
 
-// Purpose: draw two fixed combs and one moving comb with overlapping fingers.
+// Purpose: draw one fixed comb and one moving comb with overlapping fingers.
+// A vertical support joins the fixed fingers to the lower and upper bars.
 // Parameters: fingers=8, fingerLength=40000, fingerWidth=3000, gap=3000,
 // overlap=20000, beam=80000, layerFixed=1, layerMove=2.
+// pitch = 2 * (fingerWidth + gap). Moving fingers sit pitch/2 above the
+// matching fixed finger, so the gap on both sides is gap.
 // Units: database units.
 
 int main() {
@@ -16,7 +19,7 @@ int main() {
   int beam = 80000;
   int layerFixed = 1;
   int layerMove = 2;
-  int pitch = fingerWidth + gap;
+  int pitch = 2 * (fingerWidth + gap);
   int i;
 
   layout->drawing->newCell();
@@ -25,6 +28,8 @@ int main() {
 
   c->addBox(0, 0, beam, fingerWidth, layerFixed);
   c->addBox(0, (fingers + 1) * pitch, beam, fingerWidth, layerFixed);
+  c->addBox(beam - fingerLength - fingerWidth, 0, fingerWidth,
+            (fingers + 1) * pitch + fingerWidth, layerFixed);
   for (i = 0; i < fingers; i++) {
     int y = (i + 1) * pitch;
     c->addBox(beam - fingerLength, y, fingerLength, fingerWidth, layerFixed);
@@ -34,9 +39,72 @@ int main() {
   c->addBox(beam - overlap + fingerLength + fingerWidth, (fingers * pitch) / 2, beam, fingerWidth, layerMove);
 
   c->selectAll();
-  if (c->countSelectBox() != 2 + 2 * fingers + 2) return 1;
+  if (c->countSelectBox() != 3 + 2 * fingers + 2) return 1;
   if (c->areaLayer(layerFixed) <= 0) return 1;
   if (c->areaLayer(layerMove) <= 0) return 1;
+
+  elementList *el = c->firstElement;
+  while (el != NULL) {
+    element *fixed = el->thisElement;
+    if (fixed != NULL && fixed->isBox() && fixed->layerNum == layerFixed) {
+      rect a = fixed->getBoundingBox();
+      if (a.width() == fingerLength && a.height() == fingerWidth &&
+          a.left() == beam - fingerLength) {
+        int nearest = -1;
+        elementList *el2 = c->firstElement;
+        while (el2 != NULL) {
+          element *move = el2->thisElement;
+          if (move != NULL && move->isBox() && move->layerNum == layerMove) {
+            rect b = move->getBoundingBox();
+            if (b.width() == fingerLength && b.height() == fingerWidth) {
+              if (!(a.right() <= b.left() || b.right() <= a.left())) {
+                int gapNow;
+                if (b.bottom() >= a.top()) gapNow = b.bottom() - a.top();
+                else if (a.bottom() >= b.top()) gapNow = a.bottom() - b.top();
+                else return 1;
+                if (nearest < 0 || gapNow < nearest) nearest = gapNow;
+              }
+            }
+          }
+          el2 = el2->nextElement;
+        }
+        if (nearest != gap) return 1;
+      }
+    }
+    el = el->nextElement;
+  }
+
+  el = c->firstElement;
+  while (el != NULL) {
+    element *move = el->thisElement;
+    if (move != NULL && move->isBox() && move->layerNum == layerMove) {
+      rect b = move->getBoundingBox();
+      if (b.width() == fingerLength && b.height() == fingerWidth) {
+        int nearest = -1;
+        elementList *el2 = c->firstElement;
+        while (el2 != NULL) {
+          element *fixed = el2->thisElement;
+          if (fixed != NULL && fixed->isBox() && fixed->layerNum == layerFixed) {
+            rect a = fixed->getBoundingBox();
+            if (a.width() == fingerLength && a.height() == fingerWidth &&
+                a.left() == beam - fingerLength) {
+              if (!(a.right() <= b.left() || b.right() <= a.left())) {
+                int gapNow;
+                if (b.bottom() >= a.top()) gapNow = b.bottom() - a.top();
+                else if (a.bottom() >= b.top()) gapNow = a.bottom() - b.top();
+                else return 1;
+                if (nearest < 0 || gapNow < nearest) nearest = gapNow;
+              }
+            }
+          }
+          el2 = el2->nextElement;
+        }
+        if (nearest != gap) return 1;
+      }
+    }
+    el = el->nextElement;
+  }
+
   cout("ok: mems-comb-drive\n");
   return 0;
 }

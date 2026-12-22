@@ -3,8 +3,12 @@
 #help=Draw a rectangular spiral inductor with an underpass.
 
 // Purpose: draw a rectangular spiral from the outside in, then an underpass
-// from the inner end to an outer pad. This drawing is a geometry example.
-// Parameters: turns=4, outer=80000, width=4000, space=4000, layer=1, underLayer=2.
+// from the inner end to an outer pad. A via on viaLayer connects the inner
+// end on layer 1 to the underpass on underLayer. Landing pads sit on both
+// metal layers. The via and pads stay inside the inner turn and do not
+// touch the next winding. This drawing is a geometry example.
+// Parameters: turns=4, outer=80000, width=4000, space=4000, layer=1,
+// underLayer=2, viaLayer=3.
 // Units: database units.
 
 int main() {
@@ -14,6 +18,7 @@ int main() {
   int space = 4000;
   int layer = 1;
   int underLayer = 2;
+  int viaLayer = 3;
   int pitch = width + space;
   int i;
   pointArray pa;
@@ -47,10 +52,17 @@ int main() {
   c->addBox(-24000, -24000, 8000, 8000, underLayer);
   c->addBox(-4000, -4000, 8000, 8000, layer);
 
+  int pad = width;
+  int via = width / 2;
+  c->addBox(x0 - pad / 2, y0 - pad / 2, pad, pad, layer);
+  c->addBox(x0 - pad / 2, y0 - pad / 2, pad, pad, underLayer);
+  c->addBox(x0 - via / 2, y0 - via / 2, via, via, viaLayer);
+
   c->selectAll();
   if (c->countSelectPath() != 2) return 1;
-  if (c->countSelectBox() != 2) return 1;
+  if (c->countSelectBox() != 5) return 1;
   if (c->maximum().x() < outer) return 1;
+  if (c->areaLayer(viaLayer) <= 0) return 1;
   cout("ok: spiral-inductor\n");
   return 0;
 }

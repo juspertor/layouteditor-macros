@@ -2,27 +2,38 @@
 #name=files/thumbnail
 #help=Create a thumbnail of the current cell.
 
-// Purpose: set a 1000 pixel resolution, show only layer 7, and save a PNG.
-// Parameters: thumbnail size 1000 pixels; visible layer 7.
-// Units: database units for the cell size; pixelResolution is dots per metre
-// as used by the original macro.
+// Purpose: set a 1000 pixel resolution and save a PNG of the current cell.
+// Visible layers stay unchanged. pixelResolution is restored afterwards.
+// Parameters: thumbnail size 1000 pixels.
+// Units: database units for the cell size; pixelResolution is pixels per
+// metre.
 // Output: a temporary PNG under file::tempPath().
-// Manual test: saveScreenshot needs a display.
+// If the current cell is empty, the macro prints a message and returns 1.
+// Manual test: saving the PNG needs a display.
 
 int main()
-{ 
-        
-point min=layout->drawing->currentCell->minimum();
-point max=layout->drawing->currentCell->maximum();
-int size =max.x()-min.x();
-int size2=max.y()-min.y();
-if (size2>size) size=size2;
-double realsize=1000.0/layout->drawing->databaseunits/size;  // for thumbnail with 1000 pixel
-setup::pixelResolution=realsize;
+{
+  cell *c = layout->drawing->currentCell;
+  if (c == NULL || c->firstElement == NULL) {
+    cout("thumbnail: current cell is empty\n");
+    return 1;
+  }
 
-layers::hideAllLayer(); 
-layers::num[7].visible=true;   // show only layer 7
+  point min = c->minimum();
+  point max = c->maximum();
+  int size = max.x() - min.x();
+  int size2 = max.y() - min.y();
+  if (size2 > size) size = size2;
+  if (size <= 0) {
+    cout("thumbnail: current cell is empty\n");
+    return 1;
+  }
 
-layout->drawing->saveFile(file::tempPath()+"/thumbnail.png");
-return 0;
+  int oldResolution = setup::pixelResolution;
+  double realsize = 1000.0 / layout->drawing->databaseunits / size;
+  setup::pixelResolution = realsize;
+
+  layout->drawing->saveFile(file::tempPath() + "/thumbnail.png");
+  setup::pixelResolution = oldResolution;
+  return 0;
 }
