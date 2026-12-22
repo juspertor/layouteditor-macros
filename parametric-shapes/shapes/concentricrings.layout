@@ -1,0 +1,86 @@
+#!/usr/bin/layout
+#name=concentric rings
+#help=concentric rings. radius is the clear hole of the innermost ring
+
+#parameter radius "2µm"
+#parameter width "1µm"
+#parameter space "1µm"
+#parameterInt count 3
+#parameter layer "1"
+
+#include "shapelib.layout"
+
+void copyPolygons(cell *from, cell *to, int layer) {
+	elementList *el = from->firstElement;
+	while (el != NULL) {
+		element *e = el->thisElement;
+		if (e != NULL) {
+			if (e->isPolygon()) to->addPolygon(e->getPoints(), layer);
+		}
+		el = el->nextElement;
+	}
+}
+
+void addRing(cell *dst, int ri, int ro, int layer) {
+	string tmp = "__le_ring_tmp";
+	int ntry = 0;
+	while (layout->drawing->findCell(tmp) != NULL) {
+		ntry = ntry + 1;
+		if (ntry > 30) break;
+		tmp = "__le_ring_tmp";
+		string ns;
+		ns.setNum(ntry);
+		tmp = tmp + ns;
+	}
+	cell *work = layout->drawing->addCell()->thisCell;
+	work->cellName = tmp;
+	layout->drawing->setCell(tmp);
+	layout->drawing->activeLayer = layer;
+	if (ri < 1) {
+		work->addCircle(layer, point(0, 0), ro);
+	} else {
+		work->addCircle(layer, point(0, 0), ro);
+		layout->drawing->selectAll();
+		layout->booleanTool->setA();
+		layout->drawing->selectAll();
+		layout->drawing->deleteSelect();
+		work->addCircle(layer, point(0, 0), ri);
+		layout->drawing->selectAll();
+		layout->booleanTool->setB();
+		layout->drawing->selectAll();
+		layout->drawing->deleteSelect();
+		layout->drawing->activeLayer = layer;
+		layout->booleanTool->aMinusB();
+		layout->drawing->deselectAll();
+	}
+	copyPolygons(work, dst, layer);
+	layout->drawing->deleteCell(work);
+}
+
+int main() {
+	int radius = databaseunits(iPar("radius"));
+	int width = databaseunits(iPar("width"));
+	int space = databaseunits(iPar("space"));
+	int count = iPar("count");
+	int layer = getLayer(iPar("layer"));
+	string cellname = "rings" + userunits(radius) + "_" + userunits(width) + "_" + userunits(space) + "_" + iPar("count") + "_" + layer;
+	if (layout->drawing->existCellname(cellname)) {
+		layout->drawing->setCell(cellname);
+		return 0;
+	}
+	cell *c = layout->drawing->addCell()->thisCell;
+	c->cellName = cellname;
+	layout->drawing->setCell(cellname);
+	if (radius < 0) radius = 0;
+	if (width < 1) width = 1;
+	if (space < 0) space = 0;
+	if (count < 1) count = 1;
+	int i;
+	for (i = 0; i < count; i++) {
+		int ri = radius + i * (width + space);
+		int ro = ri + width;
+		addRing(c, ri, ro, layer);
+		layout->drawing->setCell(cellname);
+	}
+	return 0;
+}

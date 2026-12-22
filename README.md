@@ -15,6 +15,14 @@ Download the LayoutEditor: [https://layouteditor.com/download](https://layoutedi
 
 Handbook: [https://layouteditor.org/layoutscript](https://layouteditor.org/layoutscript)
 
+## Parametric shapes
+
+The Parametric Shape Library draws layout from parameters. A copy of LayoutEditor 20261220 is in [`parametric-shapes/`](parametric-shapes/).
+
+[![Euler bend](parametric-shapes/images/euler_bend.png)](parametric-shapes/)
+[![Folded spring](parametric-shapes/images/folded_spring.png)](parametric-shapes/)
+[![Fresnel zone plate](parametric-shapes/images/zoneplate.png)](parametric-shapes/)
+
 ## Devices
 
 | Name | Language | Purpose | File |

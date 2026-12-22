@@ -1,0 +1,47 @@
+#!/usr/bin/layout
+#name=triangle
+#help=generate a triangle
+
+//parameter with default value
+#parameter lengtha "110µm"
+#parameter lengthb "150µm"
+#parameter lengthc "123µm"
+#parameter layer "1"
+
+#include "shapelib.layout"
+
+int main(){
+int a=databaseunits(iPar("lengtha"));
+int b=databaseunits(iPar("lengthb"));
+int c=databaseunits(iPar("lengthc"));
+int layer=getLayer(iPar("layer"));
+string cellname="triangle"+userunits(a)+"_"+userunits(b)+"_"+userunits(c)+"_"+layer;
+if (layout->drawing->existCellname(cellname)) {
+	layout->drawing->setCell(cellname);
+	return 0;
+	}
+if ((a<=0)||(b<=0)||(c<=0)) return 0;
+if ((a+b<=c)||(a+c<=b)||(b+c<=a)) return 0;
+cellList *cl=layout->drawing->addCell();
+cl->thisCell->cellName=cellname;
+double da=a;
+double db=b;
+double dc=c;
+double xd=((dc*dc)-(db*db)+(da*da))/(2.0*da);
+double yd=math::sqrt(dc*dc-xd*xd);
+int x=element::round(xd);
+int y=element::round(yd);
+layout->drawing->setCell(cellname);
+layout->drawing->activeLayer=layer;
+layout->drawing->point(0,0);
+layout->drawing->point(a,0);
+layout->drawing->point(x,y);
+layout->drawing->point(0,0);
+layout->drawing->polygon();
+layout->drawing->selectAll();
+layout->drawing->point(0,0);
+layout->drawing->centerXY();
+layout->drawing->deselectAll();
+}
+
+

@@ -1,0 +1,53 @@
+#!/usr/bin/layout
+#name=folded spring
+#help=serpentine spring. folds is the number of beams, anchors sit on the free ends
+
+#parameter width "1µm"
+#parameter length "20µm"
+#parameterInt folds 4
+#parameter space "1µm"
+#parameter anchor "4µm"
+#parameter layer "1"
+
+#include "shapelib.layout"
+
+int main() {
+	int width = databaseunits(iPar("width"));
+	int length = databaseunits(iPar("length"));
+	int folds = iPar("folds");
+	int space = databaseunits(iPar("space"));
+	int anchor = databaseunits(iPar("anchor"));
+	int layer = getLayer(iPar("layer"));
+	string cellname = "spring" + userunits(width) + "_" + userunits(length) + "_" + iPar("folds") + "_" + userunits(space) + "_" + userunits(anchor) + "_" + layer;
+	if (layout->drawing->existCellname(cellname)) {
+		layout->drawing->setCell(cellname);
+		return 0;
+	}
+	cell *c = layout->drawing->addCell()->thisCell;
+	c->cellName = cellname;
+	layout->drawing->setCell(cellname);
+	if (width < 1) width = 1;
+	if (length < width) length = width;
+	if (space < 0) space = 0;
+	if (folds < 1) folds = 1;
+	if (anchor < 1) anchor = width;
+	int pitch = width + space;
+	int i;
+	for (i = 0; i < folds; i++) {
+		int x = i * pitch;
+		c->addBox(x, 0, width, length, layer);
+		if (i + 1 < folds) {
+			if (i % 2 == 0) c->addBox(x, length - width, pitch + width, width, layer);
+			else c->addBox(x, 0, pitch + width, width, layer);
+		}
+	}
+	c->addBox(-anchor, -anchor, width + anchor, anchor, layer);
+	int xe = (folds - 1) * pitch;
+	if (folds % 2 == 1) c->addBox(xe, length, width, anchor, layer);
+	else c->addBox(xe, -anchor, width, anchor, layer);
+	c->selectAll();
+	layout->drawing->point(0, 0);
+	layout->drawing->centerXY();
+	layout->drawing->deselectAll();
+	return 0;
+}

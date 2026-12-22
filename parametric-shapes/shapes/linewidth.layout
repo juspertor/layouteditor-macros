@@ -1,0 +1,56 @@
+#!/usr/bin/layout
+#name=linewidth series
+#help=bars of increasing width. step may be negative
+
+#parameter width "0.5µm"
+#parameter step "0.5µm"
+#parameter length "10µm"
+#parameter space "1µm"
+#parameterInt count 5
+#parameter layer "1"
+
+#include "shapelib.layout"
+
+int main() {
+	int width = databaseunits(iPar("width"));
+	int step = databaseunits(iPar("step"));
+	int length = databaseunits(iPar("length"));
+	int space = databaseunits(iPar("space"));
+	int count = iPar("count");
+	int layer = getLayer(iPar("layer"));
+	string cellname = "linewidth" + userunits(width) + "_" + userunits(step) + "_" + userunits(length) + "_" + userunits(space) + "_" + iPar("count") + "_" + layer;
+	if (layout->drawing->existCellname(cellname)) {
+		layout->drawing->setCell(cellname);
+		return 0;
+	}
+	cell *c = layout->drawing->addCell()->thisCell;
+	c->cellName = cellname;
+	layout->drawing->setCell(cellname);
+	if (length < 1) length = 1;
+	if (space < 0) space = 0;
+	if (count < 1) count = 1;
+	int total = 0;
+	int w = width;
+	int i;
+	int drawn = 0;
+	for (i = 0; i < count; i++) {
+		if (w < 1) break;
+		total = total + w;
+		if (i + 1 < count) {
+			int w2 = w + step;
+			if (w2 >= 1) total = total + space;
+		}
+		w = w + step;
+		drawn = drawn + 1;
+	}
+	int x = -total / 2;
+	w = width;
+	int y0 = -length / 2;
+	for (i = 0; i < drawn; i++) {
+		if (w < 1) break;
+		c->addBox(x, y0, w, length, layer);
+		x = x + w + space;
+		w = w + step;
+	}
+	return 0;
+}

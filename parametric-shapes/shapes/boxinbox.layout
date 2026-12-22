@@ -1,0 +1,45 @@
+#!/usr/bin/layout
+#name=box in box
+#help=two centered frames on two layers. outer and inner are the outer side lengths
+
+#parameter outer "20µm"
+#parameter inner "10µm"
+#parameter frame "1µm"
+#parameter layer_1 "1"
+#parameter layer_2 "2"
+
+#include "shapelib.layout"
+
+void addFrame(cell *c, int size, int frame, int layer) {
+	if (size < 1) return;
+	if (frame < 1) frame = 1;
+	if (frame * 2 >= size) {
+		c->addBox(-size / 2, -size / 2, size, size, layer);
+		return;
+	}
+	int x0 = -size / 2;
+	int y0 = -size / 2;
+	c->addBox(x0, y0, size, frame, layer);
+	c->addBox(x0, y0 + size - frame, size, frame, layer);
+	c->addBox(x0, y0 + frame, frame, size - 2 * frame, layer);
+	c->addBox(x0 + size - frame, y0 + frame, frame, size - 2 * frame, layer);
+}
+
+int main() {
+	int outer = databaseunits(iPar("outer"));
+	int inner = databaseunits(iPar("inner"));
+	int frame = databaseunits(iPar("frame"));
+	int layer1 = getLayer(iPar("layer_1"));
+	int layer2 = getLayer(iPar("layer_2"));
+	string cellname = "boxinbox" + userunits(outer) + "_" + userunits(inner) + "_" + userunits(frame) + "_" + layer1 + "_" + layer2;
+	if (layout->drawing->existCellname(cellname)) {
+		layout->drawing->setCell(cellname);
+		return 0;
+	}
+	cell *c = layout->drawing->addCell()->thisCell;
+	c->cellName = cellname;
+	layout->drawing->setCell(cellname);
+	addFrame(c, outer, frame, layer1);
+	addFrame(c, inner, frame, layer2);
+	return 0;
+}

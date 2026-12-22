@@ -1,0 +1,48 @@
+#!/usr/bin/layout
+#name=grating
+#help=parallel bars. angle rotates the grating about its center, degrees
+
+#parameter width "1µm"
+#parameter space "1µm"
+#parameter length "10µm"
+#parameterInt count 5
+#parameterDouble angle 0
+#parameter layer "1"
+
+#include "shapelib.layout"
+
+int main() {
+	int width = databaseunits(iPar("width"));
+	int space = databaseunits(iPar("space"));
+	int length = databaseunits(iPar("length"));
+	int count = iPar("count");
+	double angle = iPar("angle");
+	int layer = getLayer(iPar("layer"));
+	string cellname = "grating" + userunits(width) + "_" + userunits(space) + "_" + userunits(length) + "_" + iPar("count") + "_" + iPar("angle") + "_" + layer;
+	if (layout->drawing->existCellname(cellname)) {
+		layout->drawing->setCell(cellname);
+		return 0;
+	}
+	cell *c = layout->drawing->addCell()->thisCell;
+	c->cellName = cellname;
+	layout->drawing->setCell(cellname);
+	if (width < 1) width = 1;
+	if (space < 0) space = 0;
+	if (length < 1) length = 1;
+	if (count < 1) count = 1;
+	int pitch = width + space;
+	int total = count * pitch - space;
+	int x0 = -total / 2;
+	int y0 = -length / 2;
+	int i;
+	for (i = 0; i < count; i++) {
+		c->addBox(x0 + i * pitch, y0, width, length, layer);
+	}
+	if ((angle > 0.01) || (angle < -0.01)) {
+		c->selectAll();
+		layout->drawing->point(0, 0);
+		layout->drawing->rotate(angle);
+		layout->drawing->deselectAll();
+	}
+	return 0;
+}

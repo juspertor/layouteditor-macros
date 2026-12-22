@@ -1,0 +1,52 @@
+#!/usr/bin/layout
+#name=axicon
+#help=linear lens profile. slope is the dimensionless thinning toward each edge
+
+#parameter width "2µm"
+#parameter height "10µm"
+#parameterDouble slope 0.2
+#parameter layer "1"
+
+#include "shapelib.layout"
+
+int iround(double d) {
+	if (d >= 0) return d + 0.5;
+	return d - 0.5;
+}
+
+int main() {
+	int width = databaseunits(iPar("width"));
+	int height = databaseunits(iPar("height"));
+	double slope = iPar("slope");
+	int layer = getLayer(iPar("layer"));
+	string cellname = "axicon" + userunits(width) + "_" + userunits(height) + "_" + iPar("slope") + "_" + layer;
+	if (layout->drawing->existCellname(cellname)) {
+		layout->drawing->setCell(cellname);
+		return 0;
+	}
+	cell *c = layout->drawing->addCell()->thisCell;
+	c->cellName = cellname;
+	layout->drawing->setCell(cellname);
+	if (width < 1) width = 1;
+	if (height < 1) height = 1;
+	if (slope < 0) slope = -slope;
+	double edge = width - slope * (height / 2.0);
+	int xe = iround(edge);
+	if (xe < 0) xe = 0;
+	if (xe > width) xe = width;
+	int y1 = height / 2;
+	pointArray pa;
+	point p;
+	p.set(0, -y1); pa.attachPoint(p);
+	if ((xe > 0) && (xe < width)) {
+		p.set(xe, -y1); pa.attachPoint(p);
+	}
+	p.set(width, 0); pa.attachPoint(p);
+	if ((xe > 0) && (xe < width)) {
+		p.set(xe, y1); pa.attachPoint(p);
+	}
+	p.set(0, y1); pa.attachPoint(p);
+	p.set(0, -y1); pa.attachPoint(p);
+	c->addPolygon(pa, layer);
+	return 0;
+}

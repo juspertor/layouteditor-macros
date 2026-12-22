@@ -1,0 +1,113 @@
+#!/usr/bin/layout
+#name=euler bend
+#help=symmetric Euler bend. curvature rises from 0 to 1/radius and falls back to 0. angle is the total turn in degrees
+
+#parameter width "1µm"
+#parameter radius "10µm"
+#parameterDouble angle 90
+#parameter layer "1"
+
+#include "shapelib.layout"
+
+int iround(double d) {
+	if (d >= 0) return d + 0.5;
+	return d - 0.5;
+}
+
+int main() {
+	int width = databaseunits(iPar("width"));
+	int radius = databaseunits(iPar("radius"));
+	double angle = iPar("angle");
+	int layer = getLayer(iPar("layer"));
+	string cellname = "euler" + userunits(width) + "_" + userunits(radius) + "_" + iPar("angle") + "_" + layer;
+	if (layout->drawing->existCellname(cellname)) {
+		layout->drawing->setCell(cellname);
+		return 0;
+	}
+	cell *c = layout->drawing->addCell()->thisCell;
+	c->cellName = cellname;
+	layout->drawing->setCell(cellname);
+	if (width < 1) width = 1;
+	if (radius < 1) radius = 1;
+	if (angle < 0) angle = -angle;
+	if (angle < 1) angle = 1;
+	if (angle > 180) angle = 180;
+	double theta = angle * math::pi / 180.0;
+	double L = radius * theta;
+	double A2 = radius * L;
+	int steps = iround(angle);
+	if (steps < 8) steps = 8;
+	if (steps > 180) steps = 180;
+	double ds = L / steps;
+	pointArray cline;
+	point p;
+	double x = 0;
+	double y = 0;
+	p.set(0, 0);
+	cline.attachPoint(p);
+	int i;
+	for (i = 0; i < steps; i++) {
+		double s = (i + 0.5) * ds;
+		double phi = s * s / (2.0 * A2);
+		x = x + ds * math::cos(phi);
+		y = y + ds * math::sin(phi);
+		p.set(iround(x), iround(y));
+		cline.attachPoint(p);
+	}
+	for (i = 0; i < steps; i++) {
+		double u = (i + 0.5) * ds;
+		double s = L - u;
+		double phi = theta - s * s / (2.0 * A2);
+		x = x + ds * math::cos(phi);
+		y = y + ds * math::sin(phi);
+		p.set(iround(x), iround(y));
+		cline.attachPoint(p);
+	}
+	int n = cline.size();
+	double hw = width / 2.0;
+	pointArray left;
+	pointArray right;
+	for (i = 0; i < n; i++) {
+		point a = cline.point(i);
+		double tx;
+		double ty;
+		if (i == 0) {
+			point b = cline.point(1);
+			tx = b.x() - a.x();
+			ty = b.y() - a.y();
+		} else if (i == n - 1) {
+			point b = cline.point(i - 1);
+			tx = a.x() - b.x();
+			ty = a.y() - b.y();
+		} else {
+			point b = cline.point(i - 1);
+			point d = cline.point(i + 1);
+			tx = d.x() - b.x();
+			ty = d.y() - b.y();
+		}
+		double len = math::sqrt(tx * tx + ty * ty);
+		double nx = 0;
+		double ny = 1;
+		if (len > 0.5) {
+			nx = -ty / len;
+			ny = tx / len;
+		}
+		p.set(iround(a.x() + nx * hw), iround(a.y() + ny * hw));
+		left.attachPoint(p);
+		p.set(iround(a.x() - nx * hw), iround(a.y() - ny * hw));
+		right.attachPoint(p);
+	}
+	pointArray poly;
+	for (i = 0; i < n; i++) {
+		p = left.point(i);
+		poly.attachPoint(p);
+	}
+	for (i = n - 1; i >= 0; i--) {
+		p = right.point(i);
+		poly.attachPoint(p);
+	}
+	p = left.point(0);
+	poly.attachPoint(p);
+	c->addPolygon(poly, layer);
+	return 0;
+}

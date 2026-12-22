@@ -59,6 +59,10 @@ run_one() {
 
 while IFS= read -r path; do
     name="${path#"$ROOT"/}"
+    if [ "$name" = "parametric-shapes/shapes/shapelib.layout" ]; then
+        printf 'Skipping %s (no main)\n' "$name"
+        continue
+    fi
     run_one "$name --check-macro" "$LAYOUT" --check-macro "$path"
     if is_manual "$name"; then
         manual=$((manual + 1))
